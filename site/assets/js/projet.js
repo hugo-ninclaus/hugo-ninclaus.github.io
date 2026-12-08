@@ -78,34 +78,54 @@
 
     /* ---------- Galerie ---------- */
 
-    var images = p.images || [];
+    // en haut de page : la couverture puis les photos et vidéos du projet, en carrousel
+    var images = [];
+    if (!p.apercu && p.images && p.images.length) {
+        var c = p.couverture;
+        images = [c && c.image ? { src: c.image, legende: "", alt: c.alt } : { dessin: true }].concat(p.images);
+    }
+    var photos = images.filter(function (m) { return m.src; });   // celles qu'on peut agrandir
     var galerie = "";
 
     if (images.length) {
-        var diapos = images.map(function (img, i) {
-            return '<figure class="diapo">' +
-                '<button class="zoom" type="button" data-index="' + i + '" aria-label="Agrandir l\'image">' +
-                    '<img src="' + img.src + '" alt="' + (img.legende || p.titre) + '" loading="lazy">' +
-                "</button>" +
-                (img.legende ? "<figcaption>" + img.legende + "</figcaption>" : "") +
+        var diapos = images.map(function (m) {
+            var contenu;
+            if (m.dessin) {
+                contenu = couverture(p);
+            } else if (m.video) {
+                // l'image floutée remplit le cadre, la vidéo (verticale) est au centre
+                contenu = '<div class="video-cadre">' +
+                    (m.affiche ? '<img class="video-fond" src="' + m.affiche + '" alt="" aria-hidden="true">' : "") +
+                    '<video src="' + m.video + '"' + (m.affiche ? ' poster="' + m.affiche + '"' : "") +
+                    ' muted loop playsinline preload="none" aria-label="' + (m.legende || p.titre) + '"></video>' +
+                "</div>";
+            } else {
+                contenu = '<button class="zoom' + (m.entier ? " entier" : "") + '" type="button" data-index="' + photos.indexOf(m) + '" aria-label="Agrandir l\'image">' +
+                    '<img src="' + m.src + '" alt="' + (m.alt || m.legende || p.titre) + '"' + (images.indexOf(m) ? ' loading="lazy"' : "") + ">" +
+                "</button>";
+            }
+            return '<figure class="diapo"><div class="diapo-media">' + contenu + "</div>" +
+                '<figcaption>' + (m.legende || "") + "</figcaption>" +
             "</figure>";
         }).join("");
 
-        var points = images.map(function (img, i) {
-            return '<button type="button" data-index="' + i + '" aria-label="Image ' + (i + 1) + '"' + (i === 0 ? ' class="actif"' : "") + "></button>";
+        var points = images.map(function (m, i) {
+            return '<button type="button" data-index="' + i + '" aria-label="' + (m.video ? "Vidéo " : "Image ") + (i + 1) + '"' + (i === 0 ? ' class="actif"' : "") + "></button>";
         }).join("");
 
         galerie =
-            '<section class="galerie reveal" aria-label="Images du projet">' +
+            '<section class="galerie" aria-label="Photos et vidéos du projet">' +
                 '<div class="galerie-piste">' + diapos + "</div>" +
                 (images.length > 1
                     ? '<div class="galerie-commandes">' +
-                          '<button class="fleche" type="button" data-sens="-1" aria-label="Image précédente">‹</button>' +
+                          '<button class="fleche" type="button" data-sens="-1" aria-label="Précédent">‹</button>' +
                           '<div class="points">' + points + "</div>" +
-                          '<button class="fleche" type="button" data-sens="1" aria-label="Image suivante">›</button>' +
+                          '<button class="fleche" type="button" data-sens="1" aria-label="Suivant">›</button>' +
                       "</div>"
                     : "") +
             "</section>";
+
+        haut = galerie;
     }
 
     /* ---------- Assemblage ---------- */
@@ -133,8 +153,6 @@
                 partie("Ce que j'ai fait", p.realisation) +
                 partie("Ce que j'en ai tiré", p.bilan) +
             "</div>" +
-
-            galerie +
         "</div>";
 
     /* ---------- Site en direct : mise à l'échelle ---------- */
@@ -185,20 +203,46 @@
         }, { passive: true });
     }
 
+    /* ---------- Vidéos : lecture quand elles sont à l'écran, clic = pause ---------- */
+
+    var videos = zone.querySelectorAll(".galerie video");
+
+    function lire(v) {
+        var lecture = v.play();
+        if (lecture && lecture.catch) lecture.catch(function () {});
+    }
+
+    videos.forEach(function (v) {
+        v.addEventListener("click", function () {
+            v.manuel = true;
+            if (v.paused) lire(v); else v.pause();
+        });
+    });
+
+    if (videos.length && !mouvementReduit && "IntersectionObserver" in window) {
+        var regard = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (e.isIntersecting) { if (!e.target.manuel) lire(e.target); }
+                else e.target.pause();
+            });
+        }, { threshold: 0.6 });
+        videos.forEach(function (v) { regard.observe(v); });
+    }
+
     /* ---------- Visionneuse (image en grand) ---------- */
 
     var visionneuse = document.querySelector(".visionneuse");
 
-    if (visionneuse && images.length && visionneuse.showModal) {
+    if (visionneuse && photos.length && visionneuse.showModal) {
         var grande = visionneuse.querySelector("img");
         var legende = visionneuse.querySelector("figcaption");
         var actuelle = 0;
 
         function montrer(i) {
-            actuelle = (i + images.length) % images.length;
-            grande.src = images[actuelle].src;
-            grande.alt = images[actuelle].legende || p.titre;
-            legende.textContent = images[actuelle].legende || "";
+            actuelle = (i + photos.length) % photos.length;
+            grande.src = photos[actuelle].src;
+            grande.alt = photos[actuelle].legende || p.titre;
+            legende.textContent = photos[actuelle].legende || "";
         }
 
         zone.querySelectorAll(".zoom").forEach(function (b) {
@@ -210,7 +254,7 @@
 
         visionneuse.querySelector(".fermer-visionneuse").addEventListener("click", function () { visionneuse.close(); });
         visionneuse.querySelectorAll("[data-sens]").forEach(function (b) {
-            b.hidden = images.length < 2;
+            b.hidden = photos.length < 2;
             b.addEventListener("click", function () { montrer(actuelle + Number(b.getAttribute("data-sens"))); });
         });
         visionneuse.addEventListener("click", function (e) {

@@ -34,7 +34,10 @@
                   (à la place de la couverture)
 
      liens        optionnel : [{ texte: "...", url: "..." }]
-     images       optionnel : [{ src: "...", legende: "..." }] (galerie de la page projet)
+     images       optionnel : galerie de la page projet, photos et vidéos mélangées
+                    - une photo  : { src: "...", legende: "..." }
+                      (ajouter entier: true pour l'afficher sans la recadrer, ex. un schéma)
+                    - une vidéo  : { video: "....mp4", affiche: "image d'attente.jpg", legende: "..." }
      contexte, realisation, bilan
                   texte de la page. Une chaîne = un paragraphe,
                   une liste de chaînes = plusieurs paragraphes.
@@ -75,9 +78,10 @@ const PROJETS = [
         large: true,
         couverture: { image: "assets/img/projets/fil-rouge-maquette.jpg", alt: "La maquette terminée du parking NEO PARK, avec ses quatre places et ses voitures miniatures." },
         images: [
+            { video: "assets/img/projets/neopark-conception.mp4", affiche: "assets/img/projets/neopark-conception.jpg", legende: "Conception de la maquette : l'assemblage du parking modélisé sous SolidWorks." },
             { src: "assets/img/projets/fil-rouge-impression.jpg", legende: "En cours de construction : les modules du parking imprimés en 3D, avant le montage de l'électronique." },
-            { src: "assets/img/projets/fil-rouge-capteurs.png", legende: "Capteurs et écran LCD : un capteur détecte une voiture, l'écran affiche « Places restantes : 3/4 »." },
-            { src: "assets/img/projets/fil-rouge-led.png", legende: "Guidage par LED : le chemin s'allume jusqu'à la place la plus proche." }
+            { src: "assets/img/projets/neopark-schema.jpg", entier: true, legende: "Schéma électrique : l'ESP32 et sa caméra pour l'accès, l'Arduino Uno pour les places, les LED et l'écran. Cliquez pour l'agrandir." },
+            { video: "assets/img/projets/neopark-essai.mp4", affiche: "assets/img/projets/neopark-essai.jpg", legende: "Essai de la maquette : la barrière et le guidage par LED en fonctionnement." }
         ],
         contexte: "Ce projet nous a été donné comme projet de fin d'année. Le but : créer un parking intelligent, avec des fonctionnalités qu'on ne trouve nulle part ailleurs.",
         realisation: [
