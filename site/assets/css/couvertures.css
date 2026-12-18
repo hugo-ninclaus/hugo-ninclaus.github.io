@@ -286,3 +286,102 @@
     85%      { transform: translateX(52px); opacity: 1; }
     90%, 100% { transform: translateX(52px); opacity: 0; }
 }
+
+/* ---------- Dessin "organigramme" (robot autonome) ---------- */
+
+.cv-orga-ligne {
+    fill: none;
+    stroke: var(--line-2);
+    stroke-width: 1.5;
+}
+
+.cv-orga-pointe {
+    fill: var(--line-2);
+}
+
+.cv-orga-choix {
+    stroke: var(--accent);
+}
+
+.cv-orga-arret {
+    fill: none;
+    stroke: #ff453a;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+}
+
+.cv-orga-arret-txt {
+    font-size: 14px;
+    fill: #ff453a;
+}
+
+.cv-orga-actif {
+    fill: var(--accent-doux);
+    stroke: var(--accent);
+    stroke-width: 2;
+}
+
+/* ---------- Dessin "maison" : le boîtier VerySecure ---------- */
+
+.cv-oeil {
+    fill: #1d1d21;
+    stroke: #8e8e96;
+    stroke-width: 2.5;
+}
+
+.cv-oeil-grille {
+    fill: #2a2a30;
+    stroke: #3a3a41;
+    stroke-width: 1;
+}
+
+.cv-marque {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    fill: var(--dim);
+}
+
+.cv-bme-grille {
+    fill: #3a3a42;
+}
+
+.cv-annot-petit {
+    font-size: 10px;
+}
+
+/* ---------- Dessin "datacenter" (homelab Proxmox) ---------- */
+
+.cv-cluster {
+    fill: none;
+    stroke: var(--line-2);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 6;
+}
+
+.cv-tunnel {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 5;
+    opacity: 0.7;
+}
+
+/* ---------- Dessin "proxmox" (logo sur fond noir) ---------- */
+
+.cv-px-fond {
+    fill: #070707;
+}
+
+.cv-px-blanc {
+    fill: #f5f5f7;
+}
+
+.cv-px-orange {
+    fill: #e57000;
+}
+
+.cv-px-onde {
+    fill: none;
+    stroke: #e57000;
+    stroke-width: 1.2;
+}

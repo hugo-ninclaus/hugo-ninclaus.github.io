@@ -79,10 +79,15 @@
     /* ---------- Galerie ---------- */
 
     // en haut de page : la couverture puis les photos et vidéos du projet, en carrousel
+    // (si la liste contient { dessin: true }, le dessin de couverture prend cette place ;
+    //  { dessin: "nom" } ajoute un autre dessin de couvertures.js)
     var images = [];
     if (!p.apercu && p.images && p.images.length) {
         var c = p.couverture;
-        images = [c && c.image ? { src: c.image, legende: "", alt: c.alt } : { dessin: true }].concat(p.images);
+        // couvertureDansCarrousel: false : la couverture reste sur la carte d'accueil seulement
+        var placeDessin = p.couvertureDansCarrousel === false || p.images.some(function (m) { return m.dessin === true; });
+        images = placeDessin ? p.images.filter(function (m) { return m.dessin !== true || p.couvertureDansCarrousel !== false; })
+            : [c && c.image ? { src: c.image, legende: c.legende || "", alt: c.alt } : { dessin: true }].concat(p.images);
     }
     var photos = images.filter(function (m) { return m.src; });   // celles qu'on peut agrandir
     var galerie = "";
@@ -90,7 +95,9 @@
     if (images.length) {
         var diapos = images.map(function (m) {
             var contenu;
-            if (m.dessin) {
+            if (typeof m.dessin === "string") {
+                contenu = couverture({ titre: p.titre, couverture: m.dessin });
+            } else if (m.dessin) {
                 contenu = couverture(p);
             } else if (m.video) {
                 // l'image floutée remplit le cadre, la vidéo (verticale) est au centre

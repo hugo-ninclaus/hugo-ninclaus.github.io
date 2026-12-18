@@ -427,6 +427,14 @@ html.menu-ouvert .burger span:last-child  { transform: translateY(-3.5px) rotate
     gap: 22px;
 }
 
+.pied-ia {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--dim);
+    opacity: 0.8;
+}
+
 /* ---------- Apparition au défilement ----------
    On anime "translate" et pas "transform" : les effets de survol
    (qui utilisent transform) continuent de marcher sur ces blocs.
